@@ -1,0 +1,13 @@
+hello.c: In function 'main':
+hello.c:4:26: error: expected ')' before ';' token
+    4 |     printf("Hello QNX!\n";
+      |           ~              ^
+      |                          )
+hello.c:5:14: error: expected ';' before '}' token
+    5 |     return 0;
+      |              ^
+      |              ;
+    6 | }
+      | ~
+cc: c:/Users/SHRIYA/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1 caught signal 1
+make: *** [Makefile:69: build/x86_64-debug/./hello.o] Error 1

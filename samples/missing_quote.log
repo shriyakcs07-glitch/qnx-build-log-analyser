@@ -1,0 +1,20 @@
+```text
+hello.c: In function 'main':
+hello.c:4:12: warning: missing terminating " character
+    4 |     printf("Hello QNX!\n);
+      |            ^
+hello.c:4:12: error: missing terminating " character
+    4 |     printf("Hello QNX!\n);
+      |            ^~~~~~~~~~~~~~
+hello.c:5:5: error: expected expression before 'return'
+    5 |     return 0;
+      |     ^~~~~
+hello.c:5:14: error: expected ';' before '}' token
+    5 |     return 0;
+      |              ^
+      |              ;
+    6 | }
+      | ~
+cc: c:/Users/SHRIYA/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1 caught signal 1
+make: *** [Makefile:69: build/x86_64-debug/./hello.o] Error 1
+```

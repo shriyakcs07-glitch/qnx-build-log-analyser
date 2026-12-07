@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A clear, searchable dashboard for reviewing QNX system log analysis results." />
+  <title>QNX Log Analyser</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Q</div>
+        <div><strong>QNX</strong><span>LOG ANALYSER</span></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#logs"><span>≡</span> Log explorer</a>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <div><strong>Frontend preview</strong><small>Waiting for analyser data</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="top-actions">
+          <span class="demo-pill"><i></i> DEMO DATA</span>
+          <button class="button button-ghost" id="printBtn" type="button">↗ Print report</button>
+        </div>
+      </header>
+
+      <section class="page-heading" id="overview">
+        <div>
+          <p class="eyebrow">SYSTEM DIAGNOSTICS</p>
+          <h1>QNX Log Analyser</h1>
+          <p class="subtitle">Turn system log output into information your team can act on.</p>
+        </div>
+        <label class="button button-primary upload-button" for="fileInput">＋ Load analysis JSON</label>
+        <input id="fileInput" type="file" accept=".json,application/json" hidden />
+      </section>
+
+      <div class="notice" id="dataNotice">
+        <span class="notice-icon">i</span>
+        <span><strong>Preview mode:</strong> these are illustrative entries, not real QNX logs. Load your team's analyser JSON to display actual results.</span>
+        <button id="dismissNotice" aria-label="Dismiss notice">×</button>
+      </div>
+
+      <section class="metrics" aria-label="Log summary">
+        <article class="metric-card">
+          <div class="metric-top"><span>Total entries</span><span class="metric-icon blue">▤</span></div>
+          <div class="metric-value" id="totalCount">6</div>
+          <div class="metric-foot">Entries in current report</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Errors</span><span class="metric-icon red">!</span></div>
+          <div class="metric-value" id="errorCount">3</div>
+          <div class="metric-foot"><span class="legend-dot red-dot"></span> Requires attention</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Warnings</span><span class="metric-icon amber">△</span></div>
+          <div class="metric-value" id="warningCount">2</div>
+          <div class="metric-foot"><span class="legend-dot amber-dot"></span> Review recommended</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Other / unknown</span><span class="metric-icon violet">?</span></div>
+          <div class="metric-value" id="otherCount">1</div>
+          <div class="metric-foot">Unclassified entries</div>
+        </article>
+      </section>
+
+      <section class="panel" id="logs">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">INVESTIGATION</p>
+            <h2>Log entries</h2>
+            <p class="panel-subtitle">Search, filter and inspect the analyser output.</p>
+          </div>
+          <button class="button button-ghost" id="resetBtn" type="button">↺ Reset filters</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="Search message, file or explanation..." />
+          </div>
+          <select id="severityFilter" aria-label="Filter by severity">
+            <option value="ALL">All severities</option>
+            <option value="ERROR">Errors</option>
+            <option value="WARNING">Warnings</option>
+            <option value="OTHER">Other / unknown</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SEVERITY</th>
+                <th>SOURCE FILE</th>
+                <th>LINE</th>
+                <th>MESSAGE &amp; EXPLANATION</th>
+                <th>GUIDANCE</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-icon">⌕</div>
+            <strong>No matching log entries</strong>
+            <p>Try a different search term or clear the severity filter.</p>
+          </div>
+        </div>
+        <div class="table-footer">
+          <span id="resultCount">Showing 6 entries</span>
+          <span>QNX Log Analyser <b>·</b> Report view</span>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>QNX LOG ANALYSER</span>
+        <span>Frontend prototype · Connect to the Python analyser for live project data</span>
+      </footer>
+    </main>
+  </div>
+ <script>
+const fileInput = document.getElementById("fileInput");
+const tableBody = document.getElementById("logTableBody");
+
+let records = [];
+
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+    })[c]);
+}
+
+function getField(record, keys) {
+    for (const key of keys) {
+        if (record[key] !== undefined && record[key] !== null) {
+            return record[key];
+        }
+    }
+    return "";
+}
+
+function showRecords() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const filter = document.getElementById("severityFilter").value;
+
+    const filtered = records.filter(record => {
+        const severity = String(record.severity || "OTHER").toUpperCase();
+        return JSON.stringify(record).toLowerCase().includes(search) &&
+            (filter === "ALL" || severity === filter);
+    });
+
+    tableBody.innerHTML = filtered.map(record => {
+        const severity = String(record.severity || "OTHER").toUpperCase();
+        const source = getField(record, ["source_file", "filename", "file"]);
+        const line = getField(record, ["line", "line_number", "line_no"]);
+        const message = getField(record, ["message", "description", "text", "details"]);
+        const guidance = getField(record, ["guidance", "recommendation", "action"]);
+
+        return `<tr>
+            <td>${safe(severity)}</td>
+            <td>${safe(source)}</td>
+            <td>${safe(line)}</td>
+            <td>${safe(message || JSON.stringify(record))}</td>
+            <td>${safe(guidance)}</td>
+        </tr>`;
+    }).join("");
+
+    document.getElementById("resultCount").textContent =
+        `Showing ${filtered.length} of ${records.length} entries`;
+
+    document.getElementById("emptyState").hidden = filtered.length > 0;
+}
+
+fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    try {
+        const data = JSON.parse(await file.text());
+
+        if (!Array.isArray(data)) {
+            throw new Error("JSON must contain a list of records.");
+        }
+
+        records = data;
+
+        const errors = records.filter(r =>
+            String(r.severity).toUpperCase() === "ERROR").length;
+
+        const warnings = records.filter(r =>
+            String(r.severity).toUpperCase() === "WARNING").length;
+
+        document.getElementById("totalCount").textContent = records.length;
+        document.getElementById("errorCount").textContent = errors;
+        document.getElementById("warningCount").textContent = warnings;
+        document.getElementById("otherCount").textContent =
+            records.length - errors - warnings;
+
+        document.querySelector(".demo-pill").textContent = "REAL DATA";
+        document.getElementById("dataNotice").hidden = true;
+
+        showRecords();
+    } catch (error) {
+        alert("Unable to load JSON: " + error.message);
+    }
+});
+
+document.getElementById("searchInput").addEventListener("input", showRecords);
+document.getElementById("severityFilter").addEventListener("change", showRecords);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("severityFilter").value = "ALL";
+    showRecords();
+});
+
+document.getElementById("dismissNotice").addEventListener("click", () => {
+    document.getElementById("dataNotice").hidden = true;
+});
+
+document.getElementById("printBtn").addEventListener("click", () => {
+    window.print();
+});
+</script>
+</body>
+</html>
+</body>
+</html>

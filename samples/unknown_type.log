@@ -1,0 +1,22 @@
+Cygwin WARNING:
+  Couldn't compute FAST_CWD pointer.  This typically occurs if you're using
+  an older Cygwin version on a newer Windows.  Please update to the latest
+  available Cygwin version from https://cygwin.com/.  If the problem persists,
+  please see https://cygwin.com/problems.html
+
+Cygwin WARNING:
+  Couldn't compute FAST_CWD pointer.  This typically occurs if you're using
+  an older Cygwin version on a newer Windows.  Please update to the latest
+  available Cygwin version from https://cygwin.com/.  If the problem persists,
+  please see https://cygwin.com/problems.html
+
+qcc -Vgcc_ntox86_64 -c -Wp,-MMD,build/x86_64-debug/./hello.d,-MT,build/x86_64-debug/./hello.o -o build/x86_64-debug/./hello.o  -Wall -fmessage-length=0 -fPIC -g -O0 -fno-builtin  hello.c
+hello.c: In function 'main':
+hello.c:4:5: error: unknown type name 'UnknownType'
+    4 |     UnknownType item;
+      |     ^~~~~~~~~~~
+hello.c:4:17: warning: unused variable 'item' [-Wunused-variable]
+    4 |     UnknownType item;
+      |                 ^~~~
+cc: c:/Users/SHRIYA/qnx800/host/win64/x86_64/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/cc1 caught signal 1
+make: *** [Makefile:69: build/x86_64-debug/./hello.o] Error 1
